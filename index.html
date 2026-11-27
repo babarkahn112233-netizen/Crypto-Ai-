@@ -3,26 +3,26 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Crypto Futures — Institutional V2 Terminal</title>
+<title>Crypto Futures — Institutional V3 Profit Engine</title>
 <style>
   :root { --bg:#0b0e14; --card:#151a23; --line:#232b38; --text:#e6e9ef; --mute:#8b94a5;
           --green:#16c784; --red:#ea3943; --yellow:#f0b90b; --blue:#4c8dff; --purple:#a78bfa; --orange:#ff9800; --unicorn:#d946ef; }
   * { box-sizing:border-box; }
   body { margin:0; font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif; background:var(--bg); color:var(--text); overflow-x:hidden; }
   .wrap { max-width:1300px; margin:0 auto; padding:12px 10px 60px; }
-  
-  /* HEADER */
+
   .top-header { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:10px; }
-  h1 { font-size:20px; margin:0; font-weight:800; letter-spacing:0.5px; }
+  h1 { font-size:20px; margin:0; font-weight:800; letter-spacing:0.4px; }
+  h2 { font-size:14px; margin:0 0 8px; }
+  .sub { color:var(--mute); font-size:12px; }
   .status { display:flex; gap:12px; flex-wrap:wrap; font-size:11px; color:var(--mute); }
   .dot { display:inline-block; width:8px; height:8px; border-radius:50%; background:var(--red); margin-right:4px; }
   .dot.on { background:var(--green); }
 
-  /* SELECTOR BAR */
   .global-bar { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:10px 14px; margin-bottom:10px; display:flex; gap:12px; align-items:center; flex-wrap:wrap; }
   select, input[type=text], input[type=number], button { background:#0f131b; color:var(--text); border:1px solid var(--line);
           border-radius:6px; padding:8px 12px; font-size:14px; }
-  select { min-width:130px; }
+  select { min-width:125px; }
   button { background:var(--yellow); color:#111; border:none; font-weight:700; cursor:pointer; }
   button:disabled { opacity:.5; cursor:wait; }
   .price { font-size:24px; font-weight:800; font-variant-numeric:tabular-nums; margin-left:auto; }
@@ -37,15 +37,15 @@
   .sig-badge.WAIT { background:rgba(240,185,11,.15); color:var(--yellow); border:1px solid var(--yellow); }
   .sig-badge.UNICORN { background:rgba(217,70,239,.22); color:var(--unicorn); border:1px solid var(--unicorn); box-shadow:0 0 15px rgba(217,70,239,0.3); }
 
-  .mode-switch { display:flex; gap:6px; background:#0b0e14; padding:3px; border-radius:6px; border:1px solid var(--line); }
-  .mode-btn { background:transparent; color:var(--mute); border:none; padding:4px 10px; font-size:11px; font-weight:700; cursor:pointer; border-radius:4px; }
+  .mode-switch { display:flex; gap:4px; background:#0b0e14; padding:3px; border-radius:6px; border:1px solid var(--line); }
+  .mode-btn { background:transparent; color:var(--mute); border:none; padding:5px 10px; font-size:11px; font-weight:700; cursor:pointer; border-radius:4px; }
   .mode-btn.active { background:var(--blue); color:#fff; }
 
   .sig-grid { display:grid; grid-template-columns:repeat(5, 1fr); gap:8px; }
   @media (max-width:980px) { .sig-grid { grid-template-columns:repeat(2, 1fr); } }
   .sig-item { background:#0b0e14; border:1px solid var(--line); border-radius:6px; padding:8px 10px; }
-  .sig-item span { display:block; color:var(--mute); font-size:11px; margin-bottom:2px; font-weight:600; text-transform:uppercase; }
-  .sig-item b { font-size:15px; }
+  .sig-item span { display:block; color:var(--mute); font-size:10.5px; margin-bottom:2px; font-weight:600; text-transform:uppercase; }
+  .sig-item b { font-size:14.5px; font-variant-numeric:tabular-nums; }
   .sig-reasons { margin-top:10px; font-size:12px; color:#c7d0e0; display:flex; flex-wrap:wrap; gap:10px; background:#0b0e14; padding:8px 12px; border-radius:6px; border:1px solid #1a2230; }
 
   /* TABS */
@@ -66,20 +66,28 @@
   @media (max-width:880px) { .cols { grid-template-columns:1fr; } }
   .row { display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
   .pill { display:inline-block; padding:2px 7px; border-radius:5px; font-weight:700; font-size:11px; white-space:nowrap; }
+  .pill.LONG { background:rgba(22,199,132,.18); color:var(--green); }
+  .pill.SHORT { background:rgba(234,57,67,.18); color:var(--red); }
+  .pill.WAIT { background:rgba(240,185,11,.15); color:var(--yellow); }
+  .pill.UNICORN { background:rgba(217,70,239,.2); color:var(--unicorn); }
+
   .grid { display:grid; grid-template-columns:repeat(2,1fr); gap:8px; }
+  .grid4 { display:grid; grid-template-columns:repeat(4,1fr); gap:8px; }
+  @media (max-width:820px) { .grid4 { grid-template-columns:repeat(2,1fr); } }
   .item { background:#0f131b; border:1px solid var(--line); border-radius:6px; padding:8px; }
   .item span { display:block; color:var(--mute); font-size:11px; margin-bottom:2px; }
   .item b { font-size:14px; }
+
   table { width:100%; border-collapse:collapse; font-size:12px; font-variant-numeric:tabular-nums; }
   th, td { padding:6px 4px; text-align:right; border-bottom:1px solid var(--line); }
   th:nth-child(-n+2), td:nth-child(-n+2) { text-align:left; }
   th { color:var(--mute); font-weight:600; position:sticky; top:0; background:var(--card); }
   tr.clickable { cursor:pointer; } tr.clickable:hover { background:#1c2330; }
   tr.sel { background:#202a3b; }
-  .scroll { max-height:380px; overflow:auto; }
+  .scroll { max-height:360px; overflow:auto; }
+  .big { background:rgba(240,185,11,.12); font-weight:bold; }
   .flow { display:flex; height:18px; border-radius:9px; overflow:hidden; margin-top:6px; font-size:10px; font-weight:800; text-align:center; line-height:18px; }
 
-  /* CANVASES */
   .chart-container { position:relative; width:100%; user-select:none; }
   canvas.tv-canvas { width:100%; height:470px; display:block; cursor:crosshair; background:#0b0e14; border-radius:6px; }
   .chart-nav { position:absolute; right:12px; bottom:12px; display:flex; gap:4px; z-index:10; }
@@ -101,14 +109,12 @@
   .ind-pill.active.green { background:rgba(22,199,132,0.18); color:var(--green); border-color:var(--green); }
   .ind-pill.active.magenta { background:rgba(217,70,239,0.18); color:var(--unicorn); border-color:var(--unicorn); }
 
-  /* ICT BANNER */
   .ict-banner { display:flex; gap:10px; flex-wrap:wrap; align-items:center; justify-content:space-between; background:#0f131b;
                 border:1px solid var(--line); border-radius:8px; padding:8px 12px; margin-bottom:10px; font-size:12px; }
   .kz-tag { padding:3px 8px; border-radius:4px; font-weight:800; font-size:11px; }
   .kz-active { background:rgba(22,199,132,0.2); color:var(--green); border:1px solid var(--green); }
   .kz-off { background:rgba(139,148,165,0.1); color:var(--mute); }
 
-  /* QUANT MATRIX */
   .quant-header { display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid var(--line); padding-bottom:8px; margin-bottom:10px; }
   .quant-title { font-size:15px; font-weight:800; }
   .regime-badge { padding:4px 10px; border-radius:5px; font-size:12px; font-weight:800; }
@@ -122,8 +128,191 @@
   .q-bar-center { position:absolute; left:50%; top:0; bottom:0; width:1px; background:#2c3545; }
   .q-bar { height:100%; border-radius:2px; }
   .q-val { flex:0.6; text-align:right; font-family:monospace; font-weight:700; }
+  .q-neg { color:#ff6b72; } .q-pos { color:#7cb0ff; }
 
   .ob-row { display:flex; justify-content:space-between; align-items:center; padding:6px 8px; border-radius:6px; margin-bottom:5px; background:#0f131b; border-left:3px solid; font-size:12px; }
+  .ob-bull { border-color:var(--green); } .ob-bear { border-color:var(--red); }
+  .heat-row { display:flex; justify-content:space-between; align-items:center; padding:5px 8px; border-radius:5px; margin-bottom:4px; font-size:11px; font-weight:700; }
+  .heat-short { background:rgba(234,57,67,0.15); border-left:4px solid var(--red); color:#ff7b82; }
+  .heat-long { background:rgba(22,199,132,0.15); border-left:4px solid var(--green); color:#75f5c3; }
+
+  .depth-bar-wrap { display:flex; height:20px; border-radius:10px; overflow:hidden; margin:8px 0; font-size:11px; font-weight:800; line-height:20px; text-align:center; }
+  .depth-bid { background:var(--green); color:#111; }
+  .depth-ask { background:var(--red); color:#fff; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <!-- TOP HEADER -->
+  <div class="top-header">
+    <div>
+      <h1>Crypto Futures — Institutional V3 Profit Engine</h1>
+      <div class="sub">Proximity-Verified SMC · Real HTF + BTC Circuit Breaker · Live CVD Absorption · Fee-Aware Backtester</div>
+    </div>
+    <div class="status">
+      <div><span class="dot" id="dPrice"></span>Price Feed</div>
+      <div><span class="dot" id="dCandle"></span>Moving Stream</div>
+      <div><span class="dot" id="dFlow"></span>Taker Flow</div>
+      <div><span class="dot" id="dQuant"></span>Quant Engine</div>
+    </div>
+  </div>
+
+  <!-- UNIVERSAL PAIR SELECTOR -->
+  <div class="global-bar">
+    <div class="row">
+      <span style="font-size:12px;color:var(--mute);font-weight:700;">PAIR:</span>
+      <select id="symbol"></select>
+      <button id="go">⚡ Rescan Edge</button>
+      <label style="font-size:12px;display:flex;align-items:center;gap:4px;cursor:pointer;">
+        <input type="checkbox" id="audioToggle" checked> 🔊 Alerts
+      </label>
+      <label style="font-size:12px;display:flex;align-items:center;gap:4px;cursor:pointer;color:var(--green);">
+        <input type="checkbox" id="btcGuard" checked> 🛡️ BTC Filter
+      </label>
+    </div>
+    <div id="liveTickerHead" class="price up">---</div>
+  </div>
+
+  <!-- ALWAYS-VISIBLE MASTER SIGNAL HUD -->
+  <div class="master-signal-hud" id="masterSignalHud">
+    <div class="sig-header">
+      <div style="display:flex;align-items:center;gap:12px;">
+        <span id="sigBadge" class="sig-badge WAIT">WAIT</span>
+        <div>
+          <b id="sigModel" style="font-size:14px;color:var(--text);display:block;">Verifying POI Proximity, HTF Bias & CVD...</b>
+          <span id="sigGrade" class="sub" style="font-size:11px;">Score: --/10 · Order Type: Limit (0.02% Maker Fee)</span>
+        </div>
+      </div>
+
+      <div class="row" style="margin-left:auto;">
+        <span class="sub" style="font-size:11px;">FILTER MODE:</span>
+        <div class="mode-switch">
+          <button class="mode-btn active" id="modeBalanced" title="Min Score 5.5 + Proximity/Sweep">⚡ Pro Intraday (5.5+)</button>
+          <button class="mode-btn" id="modeSniper" title="Strict A+ Score 7.5 + HTF Aligned">💎 Ultra-Sniper (7.5+)</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Live Execution Metrics -->
+    <div class="sig-grid">
+      <div class="sig-item"><span>Limit Entry Zone</span><b id="hudEntry">---</b></div>
+      <div class="sig-item"><span>Structural SL (Invalidation)</span><b id="hudSL" class="down">---</b></div>
+      <div class="sig-item"><span>TP 1 (1.5R — Close 50% &rarr; BE)</span><b id="hudTP1" class="up">---</b></div>
+      <div class="sig-item"><span>TP 2 (2.8R — Main Pool)</span><b id="hudTP2" class="up">---</b></div>
+      <div class="sig-item"><span>TP 3 (4.5R — Runner)</span><b id="hudTP3" class="up">---</b></div>
+    </div>
+
+    <div class="sig-reasons" id="hudReasons">
+      <div><span>🧭 HTF Bias:</span> <b id="hudHTF">Loading...</b></div>
+      <div><span>₿ BTC Guard:</span> <b id="hudBTC">Checking...</b></div>
+      <div><span>⚖️ PD-Array:</span> <b id="hudPD">Scanning...</b></div>
+      <div><span>🌊 CVD Delta:</span> <b id="hudCVD">Scanning...</b></div>
+      <div><span>📊 Quant:</span> <b id="hudRegime">Scanning...</b></div>
+      <div style="flex-basis:100%;"><span>💡 Breakdown:</span> <b id="hudDetail">Waiting for scan...</b></div>
+    </div>
+  </div>
+
+  <!-- MAIN NAVIGATION MENU TABS -->
+  <div class="main-tabs" id="menuTabs">
+    <button class="tab-btn active" data-tab="tab-quant">📊 1. Quant & Heatmap</button>
+    <button class="tab-btn unicorn-tab" data-tab="tab-smc">🦄 2. SMC & Volume Profile</button>
+    <button class="tab-btn" data-tab="tab-orderflow">🌊 3. Order Flow & CVD</button>
+    <button class="tab-btn" data-tab="tab-backtest">📈 4. Fee-Aware Backtester</button>
+    <button class="tab-btn" data-tab="tab-macro">🌐 5. Macro, OI & Liqs</button>
+    <button class="tab-btn" data-tab="tab-scanner">🎯 6. Top 150 Scanner & Risk</button>
+    <button class="tab-btn" data-tab="tab-journal">📝 7. Journal & PnL</button>
+  </div>
+
+  <!-- ==================== TAB 1: QUANT & HEATMAP ==================== -->
+  <div id="tab-quant" class="tab-content active">
+    <div class="card">
+      <div class="row" style="justify-content:space-between; margin-bottom:4px">
+        <h2 style="margin:0">Chart 1: Quant Regime & Liquidation Terminal — <span id="cv1Sym">BTCUSDT</span> (<span id="cv1Tf" style="color:var(--yellow)">15m</span>)</h2>
+        <div class="sub">Drag to pan 500 candles · Wheel to zoom · Active SL/TP plotted live</div>
+      </div>
+
+      <div class="tv-bar" id="tfBar1">
+        <button class="tf-btn" data-tf="1m">1m</button>
+        <button class="tf-btn" data-tf="3m">3m</button>
+        <button class="tf-btn" data-tf="5m">5m</button>
+        <button class="tf-btn active" data-tf="15m">15m</button>
+        <button class="tf-btn" data-tf="1h">1H</button>
+        <button class="tf-btn" data-tf="4h">4H</button>
+        <button class="tf-btn" data-tf="1d">1D</button>
+      </div>
+
+      <div class="ind-bar" id="indBar1">
+        <span style="font-size:11px;font-weight:700;color:var(--mute);margin-right:4px;">OVERLAYS:</span>
+        <div class="ind-pill active yellow" data-ind="ema">EMA (9,21,50,200)</div>
+        <div class="ind-pill active" data-ind="heat">Liquidation Heatmap</div>
+        <div class="ind-pill active" data-ind="bb">Bollinger Bands</div>
+        <div class="ind-pill active green" data-ind="levels">Entry / SL / TP Lines</div>
+        <div class="ind-pill active" data-ind="vol">Volume Bars</div>
+        <div class="ind-pill active" data-ind="rsi">RSI (14)</div>
+      </div>
+
+      <div class="sub" id="ohlc1" style="margin-bottom:6px;font-family:monospace;font-size:12px;">Connecting feed...</div>
+
+      <div class="chart-container">
+        <canvas id="cv1" class="tv-canvas"></canvas>
+        <div class="chart-nav">
+          <button class="nav-btn" id="btnZoomIn1">+</button>
+          <button class="nav-btn" id="btnZoomOut1">−</button>
+          <button class="nav-btn" id="btnReset1">↺</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="quant-header">
+        <div>
+          <div class="quant-title">15 measurements, 15 learned weights</div>
+          <div class="sub" style="font-size:11px;margin-top:2px;">← TOWARD CHOP &nbsp;|&nbsp; TOWARD TREND →</div>
+        </div>
+        <div id="regimeBadge" class="regime-badge regime-chop">CALCULATING...</div>
+      </div>
+      <div class="quant-cols">
+        <div>
+          <div class="sub" style="font-weight:700;margin-bottom:6px;">WHAT THE MARKET JUST DID</div>
+          <div id="qCol1">Loading measurements...</div>
+        </div>
+        <div>
+          <div class="sub" style="font-weight:700;margin-bottom:6px;">WHAT IT'S BEEN DOING LATELY</div>
+          <div id="qCol2">Loading measurements...</div>
+        </div>
+      </div>
+      <div id="quantSummary" class="sub" style="margin-top:8px;padding:8px;background:#0b0e14;border-radius:6px;">Calculating quant matrices...</div>
+    </div>
+  </div>
+
+  <!-- ==================== TAB 2: SMC & VOLUME PROFILE ==================== -->
+  <div id="tab-smc" class="tab-content">
+    <div class="ict-banner">
+      <div>
+        <b>ICT Killzones (EST):</b>
+        <span class="kz-tag" id="kzLondon">London (3-5 AM)</span>
+        <span class="kz-tag" id="kzNY">New York (7-10 AM)</span>
+        <span class="kz-tag" id="kzAsia">Asian (7-10 PM)</span>
+      </div>
+      <div>
+        <b>ICT Power of 3 (PO3):</b> <span id="po3State" style="font-weight:800;color:var(--yellow)">Scanning State...</span>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="row" style="justify-content:space-between; margin-bottom:4px">
+        <h2 style="margin:0">Chart 2: SMC Footprints & Volume Profile (POC/VAH/VAL) — <span id="cv2Sym">BTCUSDT</span> (<span id="cv2Tf" style="color:var(--yellow)">15m</span>)</h2>
+        <div class="sub">POC (Red) · VAH/VAL (Blue) · VWAP (Yellow) · Unicorn POIs · Proximity-Tested OBs</div>
+      </div>
+
+      <div class="tv-bar" id="tfBar2">
+        <button class="tf-btn" data-tf="1m">1m</button>
+        <button class="tf-btn" data-tf="3m">3m</button>
+        <button class="tf-btn" data-tf="5m">5m</button>
+        <button class="tf-btn active" data-tf="15m">15m</button>
+        <button class="tf-btn" data-tf="1h">1H</button>
+        <button class="tf-btn" data-tf="4h">4H</button>
+      etween; align-items:center; padding:6px 8px; border-radius:6px; margin-bottom:5px; background:#0f131b; border-left:3px solid; font-size:12px; }
   .ob-bull { border-color:var(--green); } .ob-bear { border-color:var(--red); }
   .heat-row { display:flex; justify-content:space-between; align-items:center; padding:5px 8px; border-radius:5px; margin-bottom:4px; font-size:11px; font-weight:700; }
   .heat-short { background:rgba(234,57,67,0.15); border-left:4px solid var(--red); color:#ff7b82; }
